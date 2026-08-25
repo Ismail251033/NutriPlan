@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriPlan Maroc — Planifie ta semaine, mange mieux, dépense moins</title>
+<meta name="description" content="Génère ton programme alimentaire de la semaine selon ton magasin, ton budget et tes préférences, avec liste de courses automatique.">
+<meta name="theme-color" content="#0F6E63">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================ TOPBAR ============================================================ -->
+<header class="topbar">
+  <button class="topbar-logo" id="logoHomeBtn" aria-label="Retour à l'accueil">
+    <span class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><path d="M6 13c0-5 4.5-9 10-9s10 4 10 9c0 1-.4 1.7-1 2H7c-.6-.3-1-1-1-2Z" fill="var(--accent)"/><path d="M8 16h16l-1.4 9.3a3 3 0 0 1-3 2.7H12.4a3 3 0 0 1-3-2.7L8 16Z" fill="var(--primary)"/><path d="M13 9.5c1-2.3 2-3.5 3-3.5s2 1.2 3 3.5" stroke="var(--ink)" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+    </span>
+    <span class="logo-text">NutriPlan<span class="logo-accent">Maroc</span></span>
+  </button>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="installBtn" hidden title="Installer l'application">⬇️ <span class="hide-mobile">Installer</span></button>
+    <button class="icon-btn" id="darkModeBtn" title="Changer de thème" aria-label="Changer de thème sombre / clair">🌙</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============================================================ ACCUEIL ============================================================ -->
+  <section class="screen" data-screen="home" id="screen-home">
+    <div class="hero">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <p class="eyebrow">Fait pour le Maroc 🇲🇦</p>
+      <h1 class="hero-title">Planifie ta semaine.<br>Mange mieux.<br><span class="hero-accent">Dépense moins.</span></h1>
+      <p class="hero-subtitle">Des repas personnalisés selon ton budget, tes goûts et ton quotidien — avec la liste de courses générée automatiquement.</p>
+      <button class="btn btn-primary btn-lg" id="startBtn">Commencer <span aria-hidden="true">→</span></button>
+      <button class="btn-text" id="resumeBtn" hidden>Reprendre mon dernier programme</button>
+    </div>
+    <div class="hero-features">
+      <div class="feature-card"><span class="feature-icon">🛒</span><h3>5 enseignes marocaines</h3><p>Marjane, Carrefour, Aswak Assalam, BIM, Atacadao.</p></div>
+      <div class="feature-card"><span class="feature-icon">💰</span><h3>Budget respecté</h3><p>Le programme s'optimise automatiquement pour rester dans ton budget.</p></div>
+      <div class="feature-card"><span class="feature-icon">🥗</span><h3>Vraiment personnalisé</h3><p>Restrictions, équipements et goûts influencent chaque repas.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ASSISTANT (WIZARD) ============================================================ -->
+  <section class="screen" data-screen="wizard" id="screen-wizard">
+    <div class="wizard-shell">
+      <nav class="wizard-progress" aria-label="Étapes du questionnaire">
+        <button class="wizard-back" id="wizardBackBtn" aria-label="Étape précédente">←</button>
+        <ol class="progress-track" id="progressTrack"></ol>
+        <span class="wizard-step-count" id="wizardStepCount">1 / 6</span>
+      </nav>
+
+      <div class="wizard-card">
+        <!-- ÉTAPE 1 — MAGASIN -->
+        <div class="wizard-step" data-step="1">
+          <p class="step-eyebrow">Étape 01</p>
+          <h2 class="step-title">Dans quel magasin faites-vous vos courses ?</h2>
+          <p class="step-subtitle">Les prix estimés s'adaptent à l'enseigne choisie.</p>
+          <div class="store-grid" id="storeGrid"></div>
+        </div>
+
+        <!-- ÉTAPE 2 — BUDGET -->
+        <div class="wizard-step" data-step="2" hidden>
+          <p class="step-eyebrow">Étape 02</p>
+          <h2 class="step-title">Quel est votre budget pour la semaine ?</h2>
+          <p class="step-subtitle">Pour l'ensemble du foyer, courses de toute la semaine.</p>
+          <div class="budget-display">
+            <span class="budget-amount" id="budgetAmount">350</span>
+            <span class="budget-unit">DH / semaine</span>
+          </div>
+          <input type="range" id="budgetSlider" min="100" max="1000" step="10" value="350" class="budget-slider" aria-label="Budget hebdomadaire en dirhams">
+          <div class="budget-range-labels"><span>100 DH</span><span>1000 DH</span></div>
+        </div>
+
+        <!-- ÉTAPE 3 — PERSONNES -->
+        <div class="wizard-step" data-step="3" hidden>
+          <p class="step-eyebrow">Étape 03</p>
+          <h2 class="step-title">Pour combien de personnes ?</h2>
+          <p class="step-subtitle">Les quantités et le budget s'adaptent automatiquement.</p>
+          <div class="persons-grid" id="personsGrid"></div>
+          <div class="persons-custom" id="personsCustomWrap" hidden>
+            <label for="personsCustomInput">Nombre exact de personnes</label>
+            <input type="number" id="personsCustomInput" min="1" max="20" value="8">
+          </div>
+        </div>
+
+        <!-- ÉTAPE 4 — STYLE ALIMENTAIRE -->
+        <div class="wizard-step" data-step="4" hidden>
+          <p class="step-eyebrow">Étape 04</p>
+          <h2 class="step-title">Quel style de repas préférez-vous ?</h2>
+          <p class="step-subtitle">Choix multiple — sélectionnez tout ce qui vous correspond.</p>
+          <div class="chip-grid" id="stylesGrid"></div>
+        </div>
+
+        <!-- ÉTAPE 5 — BESOINS ALIMENTAIRES -->
+        <div class="wizard-step" data-step="5" hidden>
+          <p class="step-eyebrow">Étape 05</p>
+          <h2 class="step-title">Avez-vous des besoins alimentaires particuliers ?</h2>
+          <p class="step-subtitle">Ces choix influencent réellement les repas proposés.</p>
+          <div class="chip-grid chip-grid-needs" id="needsGrid"></div>
+        </div>
+
+        <!-- ÉTAPE 6 — ÉQUIPEMENTS -->
+        <div class="wizard-step" data-step="6" hidden>
+          <p class="step-eyebrow">Étape 06</p>
+          <h2 class="step-title">Quels équipements avez-vous en cuisine ?</h2>
+          <p class="step-subtitle">Nous ne proposerons pas de recette nécessitant un appareil que vous n'avez pas.</p>
+          <div class="chip-grid" id="equipmentGrid"></div>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="btn btn-ghost" id="wizardPrevBtn">Précédent</button>
+        <button class="btn btn-primary" id="wizardNextBtn">Continuer →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ CHARGEMENT ============================================================ -->
+  <section class="screen" data-screen="loading" id="screen-loading">
+    <div class="loading-shell">
+      <div class="loading-spinner" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="56" height="56"><path d="M6 13c0-5 4.5-9 10-9s10 4 10 9c0 1-.4 1.7-1 2H7c-.6-.3-1-1-1-2Z" fill="var(--accent)"/><path d="M8 16h16l-1.4 9.3a3 3 0 0 1-3 2.7H12.4a3 3 0 0 1-3-2.7L8 16Z" fill="var(--primary)"/></svg>
+      </div>
+      <p class="loading-message" id="loadingMessage">Analyse de vos préférences…</p>
+      <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ RÉSULTATS ============================================================ -->
+  <section class="screen" data-screen="results" id="screen-results">
+    <div class="results-shell">
+      <div class="results-intro" id="resultsIntro">
+        <h2 class="results-title">✨ Votre semaine est prête !</h2>
+      </div>
+
+      <div class="budget-summary" id="budgetSummary"></div>
+
+      <div class="results-actions">
+        <button class="btn btn-secondary" id="viewShoppingBtn">🛒 Liste de courses</button>
+        <button class="btn btn-secondary" id="viewSummaryBtn">📊 Résumé de la semaine</button>
+        <button class="btn btn-ghost" id="editPrefsBtn">✏️ Modifier mes préférences</button>
+      </div>
+
+      <nav class="day-tabs" id="dayTabs" aria-label="Jours de la semaine"></nav>
+
+      <div class="meals-list" id="mealsList"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ LISTE DE COURSES ============================================================ -->
+  <section class="screen" data-screen="shopping" id="screen-shopping">
+    <div class="shopping-shell">
+      <button class="btn-text back-link" id="shoppingBackBtn">← Retour au programme</button>
+      <h2 class="section-title">🛒 Ma liste de courses</h2>
+      <p class="section-subtitle">Regroupée automatiquement pour toute la semaine. Cochez au fur et à mesure de vos achats.</p>
+      <div class="shopping-progress" id="shoppingProgress"></div>
+      <div class="shopping-groups" id="shoppingGroups"></div>
+      <button class="btn btn-ghost" id="resetShoppingBtn">↺ Décocher tout</button>
+    </div>
+  </section>
+
+  <!-- ============================================================ RÉSUMÉ HEBDOMADAIRE ============================================================ -->
+  <section class="screen" data-screen="summary" id="screen-summary">
+    <div class="summary-shell">
+      <button class="btn-text back-link" id="summaryBackBtn">← Retour au programme</button>
+      <h2 class="section-title">📊 Résumé de votre semaine</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="summary-charts" id="summaryCharts"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================ MODALE CHANGER UN REPAS ============================================================ -->
+<div class="modal-overlay" id="mealModalOverlay" hidden>
+  <div class="modal-card" id="mealModalCard" role="dialog" aria-modal="true" aria-labelledby="mealModalTitle"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
